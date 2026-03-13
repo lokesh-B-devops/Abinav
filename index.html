@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Secret Message</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <button id="globalBackBtn" class="back-btn hidden">← Back</button>
+
+    <div class="container">
+        <!-- Login Section -->
+        <section id="loginSection" class="card fade-in">
+            <h1>Welcome Back</h1>
+            <p class="subtitle">Securely share messages via QR</p>
+            <div class="input-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="demo">
+            </div>
+            <div class="input-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="••••••••">
+            </div>
+            <button id="loginBtn" class="btn btn-primary">Login</button>
+            <div id="loginError" class="status-msg status-error hidden">Invalid credentials (hint: demo/demo)</div>
+        </section>
+
+        <!-- Dashboard Section -->
+        <section id="dashboardSection" class="card fade-in hidden">
+            <h1 id="welcomeText">Dashboard</h1>
+            <p class="subtitle">What would you like to do today?</p>
+            <div class="dashboard-grid">
+                <button id="toCreateBtn" class="btn btn-primary">
+                    <span>📝</span> Create Secret Message
+                </button>
+                <button id="toScanBtn" class="btn btn-secondary">
+                    <span>📷</span> Scan QR Message
+                </button>
+                <button id="logoutBtn" class="btn btn-secondary"
+                    style="margin-top: 1rem; color: #ef4444; border-color: rgba(239, 68, 68, 0.2);">
+                    Logout
+                </button>
+            </div>
+        </section>
+
+        <!-- Create Message Section -->
+        <section id="createSection" class="card fade-in hidden">
+            <h1>Create Secret</h1>
+            <p class="subtitle">Your message will be AES encrypted</p>
+            <div class="input-group">
+                <label for="secretMessage">Message</label>
+                <textarea id="secretMessage" placeholder="Type your secret here..."></textarea>
+            </div>
+            <div class="input-group">
+                <label for="encryptKey">Secret Key</label>
+                <input type="password" id="encryptKey" placeholder="A key only you and the recipient know">
+            </div>
+            <button id="generateBtn" class="btn btn-primary">Encrypt & Generate QR</button>
+
+            <div id="qrResult" class="hidden">
+                <div class="qr-container" id="qrcode"></div>
+                <button id="downloadBtn" class="btn btn-secondary">Download QR Image</button>
+                <button id="copyBtn" class="btn btn-secondary" style="margin-top: 5px;">Copy Encrypted Text</button>
+            </div>
+        </section>
+
+        <!-- Scan Section -->
+        <section id="scanSection" class="card fade-in hidden">
+            <h1>Scan QR</h1>
+            <p class="subtitle">Align the QR code within the frame</p>
+            <div id="reader"></div>
+
+            <div class="file-input-wrapper">
+                <input type="file" id="qrFileInput" accept="image/*" class="hidden">
+                <button id="selectImageBtn" class="btn btn-secondary">
+                    <span>🖼️</span> Select QR Image
+                </button>
+            </div>
+
+            <div id="scanStatus" class="status-msg hidden"></div>
+        </section>
+
+        <!-- Decrypt Section -->
+        <section id="decryptSection" class="card fade-in hidden">
+            <h1>Decrypt Message</h1>
+            <p class="subtitle">Found an encrypted secret!</p>
+            <div class="input-group">
+                <label>Encrypted Data (Ciphertext)</label>
+                <textarea id="cipherTextDisplay" readonly></textarea>
+            </div>
+            <div class="input-group">
+                <label for="decryptKey">Secret Key</label>
+                <input type="password" id="decryptKey" placeholder="Enter key to decrypt">
+            </div>
+            <button id="decryptBtn" class="btn btn-primary">Unlock Secret</button>
+
+            <div id="decryptResultArea" class="hidden" style="margin-top: 1.5rem;">
+                <label>Original Message</label>
+                <div id="originalMessage" class="status-msg status-success"
+                    style="text-align: left; word-break: break-all; margin-top: 5px;"></div>
+            </div>
+            <div id="decryptError" class="status-msg status-error hidden">Incorrect key. Try again.</div>
+        </section>
+    </div>
+
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <!-- Main Script -->
+    <script src="script.js"></script>
+</body>
+
+</html>
