@@ -53,17 +53,36 @@ document.addEventListener('DOMContentLoaded', () => {
         showSection('dashboardSection', false);
     });
 
+    // --- Utils for Single-Use QR ---
+    function isUsed(ciphertext) {
+        const used = JSON.parse(localStorage.getItem('used_qrs') || '[]');
+        return used.includes(ciphertext);
+    }
+
+    function markAsUsed(ciphertext) {
+        const used = JSON.parse(localStorage.getItem('used_qrs') || '[]');
+        if (!used.includes(ciphertext)) {
+            used.push(ciphertext);
+            localStorage.setItem('used_qrs', JSON.stringify(used));
+        }
+    }
+
     // --- Authentication Logic ---
     function checkAuth() {
         // CHECK DEEP LINK FIRST
         const hashData = window.location.hash.substring(1);
         if (hashData && hashData.length > 20) { // Simple check for probable base64 ciphertext
-            get('cipherTextDisplay').value = hashData;
-            get('decryptResultArea').classList.add('hidden');
-            get('decryptError').classList.add('hidden');
-            get('decryptKey').value = '';
-            showSection('decryptSection');
-            return; // Skip dashboard/login if deep linked
+            if (isUsed(hashData)) {
+                alert("This secret message has already been viewed and is no longer accessible.");
+                window.location.hash = ''; // Clear the hash
+            } else {
+                get('cipherTextDisplay').value = hashData;
+                get('decryptResultArea').classList.add('hidden');
+                get('decryptError').classList.add('hidden');
+                get('decryptKey').value = '';
+                showSection('decryptSection');
+                return; // Skip dashboard/login if deep linked
+            }
         }
 
         const user = localStorage.getItem('qr_auth');
@@ -176,6 +195,29 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // --- QR Scanning Logic ---
+    function handleScannedText(decodedText) {
+        // Extract ciphertext if it's a full URL
+        let ciphertext = decodedText;
+        if (ciphertext.includes('#')) {
+            ciphertext = ciphertext.split('#')[1];
+        }
+
+        if (isUsed(ciphertext)) {
+            get('scanStatus').innerText = "This QR code has already been used and cannot be viewed again.";
+            get('scanStatus').classList.remove('hidden');
+            get('scanStatus').className = "status-msg status-error";
+            return false;
+        }
+
+        get('cipherTextDisplay').value = ciphertext;
+        get('decryptResultArea').classList.add('hidden');
+        get('decryptError').classList.add('hidden');
+        get('decryptKey').value = '';
+        get('scanStatus').classList.add('hidden');
+        showSection('decryptSection');
+        return true;
+    }
+
     get('selectImageBtn').addEventListener('click', () => {
         get('qrFileInput').click();
     });
@@ -193,12 +235,7 @@ document.addEventListener('DOMContentLoaded', () => {
         html5QrCode.scanFile(imageFile, true)
             .then(decodedText => {
                 console.log(`Image scan success: ${decodedText}`);
-                get('cipherTextDisplay').value = decodedText;
-                get('decryptResultArea').classList.add('hidden');
-                get('decryptError').classList.add('hidden');
-                get('decryptKey').value = '';
-                showSection('decryptSection');
-                get('scanStatus').classList.add('hidden');
+                handleScannedText(decodedText);
             })
             .catch(err => {
                 console.error(`Image scan error: ${err}`);
@@ -216,15 +253,10 @@ document.addEventListener('DOMContentLoaded', () => {
             console.log(`Scan successful: ${decodedText}`);
 
             // Redirect to Decrypt view with scanned data
-            get('cipherTextDisplay').value = decodedText;
-            get('decryptResultArea').classList.add('hidden');
-            get('decryptError').classList.add('hidden');
-            get('decryptKey').value = '';
-
-            // Vibrate if supported
-            if (navigator.vibrate) navigator.vibrate(200);
-
-            showSection('decryptSection');
+            if (handleScannedText(decodedText)) {
+                // Vibrate if supported
+                if (navigator.vibrate) navigator.vibrate(200);
+            }
         };
 
         const onScanFailure = (error) => {
@@ -267,9 +299,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (originalText) {
                 // SUCCESS
+                markAsUsed(ciphertext);
                 get('originalMessage').innerText = originalText;
                 get('decryptResultArea').classList.remove('hidden');
                 get('decryptError').classList.add('hidden');
+                
+                // Disable decrypt button temporarily indicating single use lock
+                get('decryptBtn').disabled = true;
+                get('decryptBtn').innerText = "Message Unlocked (Single Use)";
+                setTimeout(() => {
+                    get('decryptBtn').disabled = false;
+                    get('decryptBtn').innerText = "Unlock Secret";
+                }, 3000);
             } else {
                 // WRONG KEY
                 throw new Error('Invalid key');
